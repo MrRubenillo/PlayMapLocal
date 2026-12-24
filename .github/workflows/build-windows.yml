@@ -1,0 +1,37 @@
+name: Build Windows Portable
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Build portable executable
+        run: python build_portable.py
+
+      - name: Compress portable folder
+        shell: pwsh
+        run: Compress-Archive -Path dist\PlayMapLocal -DestinationPath PlayMapLocal-Windows-Portable.zip -Force
+
+      - name: Upload Windows portable artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: PlayMapLocal-Windows-Portable
+          path: PlayMapLocal-Windows-Portable.zip
